@@ -1,0 +1,114 @@
+name: NEXORA Android APK Build
+
+on:
+  repository_dispatch:
+    types: [nexora_android_build]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-apk-${{ github.event.client_payload.build_id }}
+  cancel-in-progress: false
+
+jobs:
+  build-debug-apk:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BUILD_PATH: ${{ github.event.client_payload.build_path }}
+      APP_NAME: ${{ github.event.client_payload.app_name }}
+      APP_ID: ${{ github.event.client_payload.app_id }}
+      APP_VERSION: ${{ github.event.client_payload.version }}
+
+    steps:
+      - name: Check out uploaded app source
+        uses: actions/checkout@v4
+
+      - name: Validate build request
+        shell: bash
+        run: |
+          case "$BUILD_PATH" in
+            builds/*) ;;
+            *) echo "Invalid build path"; exit 1 ;;
+          esac
+          test -f "$BUILD_PATH/www/index.html"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor project
+        shell: bash
+        run: |
+          mkdir -p app/www
+          cp -R "$BUILD_PATH/www/." app/www/
+          cd app
+          export APP_NAME="$APP_NAME"
+          export APP_ID="$APP_ID"
+          export APP_VERSION="$APP_VERSION"
+          node <<'NODE'
+          const fs = require('fs');
+          const appId = process.env.APP_ID;
+          const appName = process.env.APP_NAME;
+          const version = process.env.APP_VERSION;
+          fs.writeFileSync('package.json', JSON.stringify({
+            name: appId.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+            version,
+            private: true,
+            scripts: { "android:sync": "cap sync android" },
+            dependencies: { "@capacitor/core": "6.2.1" },
+            devDependencies: { "@capacitor/cli": "6.2.1", "@capacitor/android": "6.2.1" }
+          }, null, 2));
+          fs.writeFileSync('capacitor.config.json', JSON.stringify({
+            appId, appName, webDir: 'www', bundledWebRuntime: false,
+            server: { androidScheme: 'https' }
+          }, null, 2));
+          NODE
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply Android version
+        shell: bash
+        run: |
+          cd app
+          export APP_VERSION="$APP_VERSION"
+          python3 <<'PY'
+          import os, re
+          from pathlib import Path
+          version = os.environ["APP_VERSION"]
+          parts = re.match(r"^(\d+)\.(\d+)\.(\d+)", version)
+          major, minor, patch = map(int, parts.groups())
+          code = major * 10000 + minor * 100 + patch
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          text = re.sub(r"versionCode\s+\d+", f"versionCode {code}", text, count=1)
+          text = re.sub(r"versionName\s+['\"][^'\"]*['\"]", f'versionName "{version}"', text, count=1)
+          gradle.write_text(text)
+          PY
+
+      - name: Build Debug APK
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-debug-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
