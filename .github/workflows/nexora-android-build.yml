@@ -56,6 +56,8 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
+          set -e
+
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
@@ -68,7 +70,19 @@ jobs:
             exit 1
           fi
 
+          echo "Accepting Android SDK licenses..."
+
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+          LICENSE_STATUS=$?
+          set -o pipefail
+
+          if [ "$LICENSE_STATUS" -ne 0 ]; then
+            echo "Android SDK license acceptance failed"
+            exit "$LICENSE_STATUS"
+          fi
+
+          echo "Installing Android SDK packages..."
 
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
             "platform-tools" \
@@ -78,6 +92,8 @@ jobs:
       - name: Prepare Capacitor project
         shell: bash
         run: |
+          set -e
+
           mkdir -p app/www
           cp -R "$BUILD_PATH/www/." app/www/
 
@@ -131,6 +147,7 @@ jobs:
       - name: Apply Android version
         shell: bash
         run: |
+          set -e
           cd app
 
           python3 <<'PY'
@@ -174,6 +191,7 @@ jobs:
       - name: Build Debug APK
         shell: bash
         run: |
+          set -e
           cd app/android
           chmod +x gradlew
           ./gradlew assembleDebug
