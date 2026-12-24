@@ -35,6 +35,11 @@ jobs:
             *) echo "Invalid build path"; exit 1 ;;
           esac
 
+          if [[ "$BUILD_PATH" == *".."* ]]; then
+            echo "Invalid build path"
+            exit 1
+          fi
+
           test -f "$BUILD_PATH/www/index.html"
 
       - name: Set up Node.js
@@ -48,8 +53,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK Manager not found"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
       - name: Prepare Capacitor project
         shell: bash
@@ -128,7 +152,6 @@ jobs:
               raise SystemExit("Version code is too large")
 
           gradle = Path("android/app/build.gradle")
-
           text = gradle.read_text()
 
           text = re.sub(
