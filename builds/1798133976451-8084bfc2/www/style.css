@@ -1,0 +1,45 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#F4F6F3}
+button{cursor:pointer;font-family:Arial}
+
+#splash{position:fixed;inset:0;background:#0B3D2E;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;color:#FFD659;transition:opacity .6s}
+.splashLogo{width:110px;height:110px;background:#FFD659;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:55px;animation:pop 1.2s ease infinite alternate;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg)}to{transform:scale(1.1) rotate(3deg)}}
+#splash h1{margin-top:18px;font-size:30px;letter-spacing:1px}
+#splash p{color:#fff;font-size:14px;margin-top:6px;opacity:.8}
+.loader{width:120px;height:5px;background:rgba(255,255,255,.2);border-radius:10px;margin-top:25px;overflow:hidden}
+.loader div{height:100%;width:0;background:#FFD659;animation:load 2.2s forwards}
+@keyframes load{to{width:100%}}
+
+#loginPage{display:none;height:100vh;background:#0B3D2E;align-items:center;justify-content:center;padding:15px}
+.loginBox{background:#fff;width:100%;max-width:360px;padding:25px;border-radius:20px;text-align:center}
+.loginBox input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.loginBox button{width:100%;padding:14px;margin-top:8px;background:#0B3D2E;color:#FFD659;border:none;border-radius:10px;font-weight:bold;font-size:16px}
+
+#app{display:none;flex-direction:column;min-height:100vh;padding-bottom:70px}
+.top{background:#0B3D2E;color:#fff;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{color:#FFD659;font-size:19px}
+.page{display:none;padding:15px}
+.page.active{display:block}
+.searchBox input{width:100%;padding:12px 15px;border:1px solid #ddd;border-radius:25px;font-size:15px;background:#fff}
+.catRow{display:flex;gap:8px;overflow:auto;padding:12px 0}
+.catBtn{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #0B3D2E;background:#fff;color:#0B3D2E;font-weight:bold}
+.catBtn.active{background:#0B3D2E;color:#FFD659}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:15px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card .emoji{font-size:48px;background:#FFF8E1;border-radius:12px;padding:15px}
+.card h4{margin:8px 0 3px;font-size:15px}
+.price{color:#0B3D2E;font-weight:bold}
+.old{color:#999;text-decoration:line-through;font-size:12px}
+.addBtn{width:100%;padding:9px;margin-top:8px;background:#FFD659;color:#0B3D2E;border:none;border-radius:10px;font-weight:bold}
+.cartItem{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 15px;border-radius:12px;margin-bottom:10px}
+.bigBtn{width:100%;padding:14px;background:#0B3D2E;color:#FFD659;border:none;border-radius:12px;font-weight:bold;font-size:16px;margin-top:10px}
+.orderCard{background:#fff;padding:14px;border-radius:12px;margin-bottom:10px;border-left:5px solid #FFD659}
+.adminStat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.stat{background:#0B3D2E;color:#fff;padding:16px;border-radius:15px;text-align:center}
+.stat b{color:#FFD659;font-size:22px;display:block}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:50}
+.navBtn{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#888;font-size:11px;font-weight:bold}
+.navBtn.active{color:#0B3D2E}
+.navBtn .ic{font-size:21px}
+.badge{background:#FFD659;color:#0B3D2E;font-size:10px;padding:1px 6px;border-radius:10px}
