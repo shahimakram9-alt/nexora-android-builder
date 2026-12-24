@@ -16,6 +16,7 @@ jobs:
     name: Build Debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
+
     env:
       BUILD_PATH: ${{ github.event.client_payload.build_path }}
       APP_NAME: ${{ github.event.client_payload.app_name }}
@@ -33,6 +34,7 @@ jobs:
             builds/*) ;;
             *) echo "Invalid build path"; exit 1 ;;
           esac
+
           test -f "$BUILD_PATH/www/index.html"
 
       - name: Set up Node.js
@@ -54,28 +56,50 @@ jobs:
         run: |
           mkdir -p app/www
           cp -R "$BUILD_PATH/www/." app/www/
+
           cd app
-          export APP_NAME="$APP_NAME"
-          export APP_ID="$APP_ID"
-          export APP_VERSION="$APP_VERSION"
+
           node <<'NODE'
           const fs = require('fs');
+
           const appId = process.env.APP_ID;
           const appName = process.env.APP_NAME;
           const version = process.env.APP_VERSION;
+
+          if (!appId || !/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(appId)) {
+            throw new Error('Invalid Android application ID');
+          }
+
+          if (!appName || !version || !/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(version)) {
+            throw new Error('Invalid app name or version');
+          }
+
           fs.writeFileSync('package.json', JSON.stringify({
             name: appId.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
-            version,
+            version: version,
             private: true,
-            scripts: { "android:sync": "cap sync android" },
-            dependencies: { "@capacitor/core": "6.2.1" },
-            devDependencies: { "@capacitor/cli": "6.2.1", "@capacitor/android": "6.2.1" }
+            scripts: {
+              "android:sync": "cap sync android"
+            },
+            dependencies: {
+              "@capacitor/core": "6.2.1"
+            },
+            devDependencies: {
+              "@capacitor/cli": "6.2.1",
+              "@capacitor/android": "6.2.1"
+            }
           }, null, 2));
+
           fs.writeFileSync('capacitor.config.json', JSON.stringify({
-            appId, appName, webDir: 'www', bundledWebRuntime: false,
-            server: { androidScheme: 'https' }
+            appId: appId,
+            appName: appName,
+            webDir: 'www',
+            server: {
+              androidScheme: 'https'
+            }
           }, null, 2));
           NODE
+
           npm install
           npx cap add android
           npx cap sync android
@@ -84,22 +108,48 @@ jobs:
         shell: bash
         run: |
           cd app
-          export APP_VERSION="$APP_VERSION"
+
           python3 <<'PY'
-          import os, re
+          import os
+          import re
           from pathlib import Path
+
           version = os.environ["APP_VERSION"]
+
           parts = re.match(r"^(\d+)\.(\d+)\.(\d+)", version)
+
+          if not parts:
+              raise SystemExit("Invalid app version")
+
           major, minor, patch = map(int, parts.groups())
           code = major * 10000 + minor * 100 + patch
+
+          if code > 2100000000:
+              raise SystemExit("Version code is too large")
+
           gradle = Path("android/app/build.gradle")
+
           text = gradle.read_text()
-          text = re.sub(r"versionCode\s+\d+", f"versionCode {code}", text, count=1)
-          text = re.sub(r"versionName\s+['\"][^'\"]*['\"]", f'versionName "{version}"', text, count=1)
+
+          text = re.sub(
+              r"versionCode\s+\d+",
+              f"versionCode {code}",
+              text,
+              count=1
+          )
+
+          text = re.sub(
+              r'versionName\s+["\'][^"\']*["\']',
+              f'versionName "{version}"',
+              text,
+              count=1
+          )
+
           gradle.write_text(text)
           PY
 
       - name: Build Debug APK
+        shell: bash
         run: |
           cd app/android
           chmod +x gradlew
