@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GharBazaar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="splashLogo">🛒</div>
+  <h1>GharBazaar</h1>
+  <p>ঘৰতে বজাৰ • গুৱাহাটী</p>
+  <div class="loader"><div></div></div>
+</div>
+
+<div id="loginPage"><div class="loginBox">
+  <div style="font-size:45px">🛒</div>
+  <h2 style="color:#0B3D2E">GharBazaar</h2>
+  <p style="color:#777;margin:8px 0">Login কৰি বজাৰ কৰা</p>
+  <input id="name" placeholder="তোমাৰ নাম">
+  <input id="phone" placeholder="মোবাইল নম্বৰ">
+  <button onclick="doLogin()">Login কৰা →</button>
+  <p id="err" style="color:red;font-size:13px;margin-top:10px"></p>
+</div></div>
+
+<div id="app">
+  <div class="top"><b>🛒 GharBazaar</b><span id="myName" style="color:#FFD659"></span></div>
+
+  <div id="homePage" class="page active">
+    <div class="searchBox"><input placeholder="🔍 বস্তু বিচৰা... যেনে মাছ, চাউল" oninput="searchItem(this.value)"></div>
+    <div class="catRow">
+      <button class="catBtn active" onclick="filterCat('all',this)">সকলো</button>
+      <button class="catBtn" onclick="filterCat('sabji',this)">🥬 শাক-সবজি</button>
+      <button class="catBtn" onclick="filterCat('mas',this)">🐟 মাছ-মাংস</button>
+      <button class="catBtn" onclick="filterCat('kirana',this)">🍚 কিরানা</button>
+      <button class="catBtn" onclick="filterCat('fal',this)">🍎 ফল</button>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <div id="cartPage" class="page">
+    <h3 style="margin-bottom:12px">🛒 মোৰ Cart <span id="cartCount" class="badge">0</span></h3>
+    <div id="cartList"></div>
+    <div style="background:#fff;padding:15px;border-radius:12px;margin-top:10px">
+      <p>মুঠ দাম: <b id="totalPrice" style="color:#0B3D2E;font-size:18px">₹0</b></p>
+      <p style="color:#888;font-size:13px">Delivery: গুৱাহাটীত FREE ₹499 ৰ ওপৰত</p>
+    </div>
+    <button class="bigBtn" onclick="placeOrder()">✅ Order কৰা</button>
+  </div>
+
+  <div id="ordersPage" class="page">
+    <h3 style="margin-bottom:12px">📦 মোৰ Orders</h3>
+    <div id="orderList"></div>
+  </div>
+
+  <div id="adminPage" class="page">
+    <h3 style="margin-bottom:12px">👑 Admin Panel</h3>
+    <div class="adminStat">
+      <div class="stat"><b id="statOrders">0</b>মুঠ Order</div>
+      <div class="stat"><b id="statMoney">₹0</b>মুঠ বিক্ৰী</div>
+      <div class="stat"><b id="statItems">8</b>বস্তু আছে</div>
+      <div class="stat"><b>10%</b>Commission</div>
+    </div>
+    <div id="adminOrders"></div>
+    <button class="bigBtn" onclick="clearOrders()" style="background:#fff;color:red;border:1px solid red">🗑️ সকলো Order মচি দিয়া</button>
+  </div>
+
+  <div class="bottomNav">
+    <button class="navBtn active" id="btn-home" onclick="showPage('home')"><span class="ic">🏠</span><span>Home</span></button>
+    <button class="navBtn" id="btn-cart" onclick="showPage('cart')"><span class="ic">🛒</span><span>Cart <span class="badge" id="navCartCount">0</span></span></button>
+    <button class="navBtn" id="btn-orders" onclick="showPage('orders')"><span class="ic">📦</span><span>Orders</span></button>
+    <button class="navBtn" id="btn-admin" onclick="showPage('admin')"><span class="ic">👑</span><span>Admin</span></button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
