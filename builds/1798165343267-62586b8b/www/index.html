@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GharBazaar</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#F4F6F3}
+button{cursor:pointer;font-family:Arial}
+/* SPLASH PAGE */
+#splash{position:fixed;inset:0;background:#0B3D2E;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;color:#FFD659;transition:opacity .6s}
+.splashLogo{width:110px;height:110px;background:#FFD659;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:55px;animation:pop 1.2s ease infinite alternate;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg)}to{transform:scale(1.1) rotate(3deg)}}
+#splash h1{margin-top:18px;font-size:30px;letter-spacing:1px}
+#splash p{color:#fff;font-size:14px;margin-top:6px;opacity:.8}
+.loader{width:120px;height:5px;background:rgba(255,255,255,.2);border-radius:10px;margin-top:25px;overflow:hidden}
+.loader div{height:100%;width:0;background:#FFD659;animation:load 2.2s forwards}
+@keyframes load{to{width:100%}}
+/* LOGIN */
+#loginPage{display:none;height:100vh;background:#0B3D2E;align-items:center;justify-content:center;padding:15px}
+.loginBox{background:#fff;width:100%;max-width:360px;padding:25px;border-radius:20px;text-align:center}
+.loginBox input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.loginBox button{width:100%;padding:14px;margin-top:8px;background:#0B3D2E;color:#FFD659;border:none;border-radius:10px;font-weight:bold;font-size:16px}
+#app{display:none;flex-direction:column;min-height:100vh;padding-bottom:70px}
+.top{background:#0B3D2E;color:#fff;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{color:#FFD659;font-size:19px}
+.page{display:none;padding:15px}
+.page.active{display:block}
+.searchBox input{width:100%;padding:12px 15px;border:1px solid #ddd;border-radius:25px;font-size:15px;background:#fff}
+.catRow{display:flex;gap:8px;overflow:auto;padding:12px 0}
+.catBtn{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #0B3D2E;background:#fff;color:#0B3D2E;font-weight:bold}
+.catBtn.active{background:#0B3D2E;color:#FFD659}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:15px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card .emoji{font-size:48px;background:#FFF8E1;border-radius:12px;padding:15px}
+.card h4{margin:8px 0 3px;font-size:15px}
+.price{color:#0B3D2E;font-weight:bold}
+.old{color:#999;text-decoration:line-through;font-size:12px}
+.addBtn{width:100%;padding:9px;margin-top:8px;background:#FFD659;color:#0B3D2E;border:none;border-radius:10px;font-weight:bold}
+.cartItem{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px 15px;border-radius:12px;margin-bottom:10px}
+.bigBtn{width:100%;padding:14px;background:#0B3D2E;color:#FFD659;border:none;border-radius:12px;font-weight:bold;font-size:16px;margin-top:10px}
+.orderCard{background:#fff;padding:14px;border-radius:12px;margin-bottom:10px;border-left:5px solid #FFD659}
+.adminStat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.stat{background:#0B3D2E;color:#fff;padding:16px;border-radius:15px;text-align:center}
+.stat b{color:#FFD659;font-size:22px;display:block}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:50}
+.navBtn{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#888;font-size:11px;font-weight:bold}
+.navBtn.active{color:#0B3D2E}
+.navBtn.active span{color:#B8860B}
+.navBtn .ic{font-size:21px}
+.badge{background:#FFD659;color:#0B3D2E;font-size:10px;padding:1px 6px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div id="splash">
+<div class="splashLogo">🛒</div>
+<h1>GharBazaar</h1>
+<p>ঘৰতে বজাৰ • গুৱাহাটী</p>
+<div class="loader"><div></div></div>
+</div>
+
+<div id="loginPage"><div class="loginBox">
+<div style="font-size:45px">🛒</div><h2 style="color:#0B3D2E">GharBazaar</h2><p style="color:#777;margin:8px 0">Login কৰি বজাৰ কৰা</p>
+<input id="name" placeholder="তোমাৰ নাম">
+<input id="phone" placeholder="মোবাইল নম্বৰ">
+<button onclick="doLogin()">Login কৰা →</button>
+<p id="err" style="color:red;font-size:13px;margin-top:10px"></p>
+</div></div>
+
+<div id="app">
+<div class="top"><b>🛒 GharBazaar</b><span id="myName" style="color:#FFD659"></span></div>
+
+<div id="homePage" class="page active">
+<div class="searchBox"><input placeholder="🔍 বস্তু বিচৰা... যেনে মাছ, চাউল" oninput="searchItem(this.value)"></div>
+<div class="catRow">
+<button class="catBtn active" onclick="filterCat('all',this)">সকলো</button>
+<button class="catBtn" onclick="filterCat('sabji',this)">🥬 শাক-সবজি</button>
+<button class="catBtn" onclick="filterCat('mas',this)">🐟 মাছ-মাংস</button>
+<button class="catBtn" onclick="filterCat('kirana',this)">🍚 কিরানা</button>
+<button class="catBtn" onclick="filterCat('fal',this)">🍎 ফল</button>
+</div>
+<div class="grid" id="productGrid"></div>
+</div>
+
+<div id="cartPage" class="page">
+<h3 style="margin-bottom:12px">🛒 মোৰ Cart <span id="cartCount" class="badge">0</span></h3>
+<div id="cartList"></div>
+<div style="background:#fff;padding:15px;border-radius:12px;margin-top:10px">
+<p>মুঠ দাম: <b id="totalPrice" style="color:#0B3D2E;font-size:18px">₹0</b></p>
+<p style="color:#888;font-size:13px">Delivery: গুৱাহাটীত FREE ₹499 ৰ ওপৰত</p>
+</div>
+<button class="bigBtn" onclick="placeOrder()">✅ Order কৰা</button>
+</div>
+
+<div id="ordersPage" class="page">
+<h3 style="margin-bottom:12px">📦 মোৰ Orders</h3>
+<div id="orderList"></div>
+</div>
+
+<div id="adminPage" class="page">
+<h3 style="margin-bottom:12px">👑 Admin Panel</h3>
+<div class="adminStat">
+<div class="stat"><b id="statOrders">0</b>মুঠ Order</div>
+<div class="stat"><b id="statMoney">₹0</b>মুঠ বিক্ৰী</div>
+<div class="stat"><b id="statItems">8</b>বস্তু আছে</div>
+<div class="stat"><b>10%</b>Commission</div>
+</div>
+<div id="adminOrders"></div>
+<button class="bigBtn" onclick="if(confirm('সকলো Order মচিবা?')){localStorage.removeItem('gbOrders');location.reload();}" style="background:#fff;color:red;border:1px solid red">🗑️ সকলো Order মচি দিয়া</button>
+</div>
+
+<div class="bottomNav">
+<button class="navBtn active" id="btn-home" onclick="showPage('home')"><span class="ic">🏠</span><span>Home</span></button>
+<button class="navBtn" id="btn-cart" onclick="showPage('cart')"><span class="ic">🛒</span><span>Cart <span class="badge" id="navCartCount">0</span></span></button>
+<button class="navBtn" id="btn-orders" onclick="showPage('orders')"><span class="ic">📦</span><span>Orders</span></button>
+<button class="navBtn" id="btn-admin" onclick="showPage('admin')"><span class="ic">👑</span><span>Admin</span></button>
+</div>
+</div>
+
+<script>
+var products=[
+{id:1,name:"বিলাহী 1kg",cat:"sabji",emoji:"🍅",price:40,old:60},
+{id:2,name:"আলু 1kg",cat:"sabji",emoji:"🥔",price:30,old:45},
+{id:3,name:"ৰৌ মাছ 1kg",cat:"mas",emoji:"🐟",price:280,old:350},
+{id:4,name:"মুৰ্গী মাংস 1kg",cat:"mas",emoji:"🍗",price:220,old:260},
+{id:5,name:"চাউল 5kg",cat:"kirana",emoji:"🍚",price:299,old:350},
+{id:6,name:"মচুৰ দালি 1kg",cat:"kirana",emoji:"🫘",price:110,old:140},
+{id:7,name:"আপেল 1kg",cat:"fal",emoji:"🍎",price:150,old:200},
+{id:8,name:"কল 1 dozen",cat:"fal",emoji:"🍌",price:60,old:80}
+];
+var cart=JSON.parse(localStorage.getItem('gbCart')||'[]');
+var orders=JSON.parse(localStorage.getItem('gbOrders')||'[]');
+var currentCat='all', searchQ='';
+
+setTimeout(function(){
+document.getElementById('splash').style.opacity='0';
+setTimeout(function(){
+document.getElementById('splash').style.display='none';
+var u=localStorage.getItem('gbUser');
+if(u){showApp(u);}else{document.getElementById('loginPage').style.display='flex';}
+},600);
+},2400);
+
+function doLogin(){
+var n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim();
+if(!n){err('নাম লিখা');return;} if(p.length<10){err('10 অংকৰ মোবাইল নম্বৰ দিয়া');return;}
+localStorage.setItem('gbUser',n); showApp(n);
+}
+function err(m){document.getElementById('err').innerText='⚠️ '+m;}
+function showApp(n){
+document.getElementById('loginPage').style.display='none';
+document.getElementById('app').style.display='flex';
+document.getElementById('myName').innerText='👋 '+n;
+renderProducts();renderCart();renderOrders();
+}
+function showPage(p){
+['home','cart','orders','admin'].forEach(x=>{document.getElementById(x+'Page').classList.remove('active');document.getElementById('btn-'+x).classList.remove('active');});
+document.getElementById(p+'Page').classList.add('active');document.getElementById('btn-'+p).classList.add('active');
+if(p=='admin')renderAdmin();
+}
+function renderProducts(){
+var box=document.getElementById('productGrid');box.innerHTML='';
+products.filter(pr=>(currentCat=='all'||pr.cat==currentCat)&&pr.name.toLowerCase().includes(searchQ.toLowerCase())).forEach(pr=>{
+box.innerHTML+='<div class="card"><div class="emoji">'+pr.emoji+'</div><h4>'+pr.name+'</h4><div><span class="price">₹'+pr.price+'</span> <span class="old">₹'+pr.old+'</span></div><button class="addBtn" onclick="addCart('+pr.id+')">+ Cart ত দিয়া</button></div>';
+});
+if(!box.innerHTML)box.innerHTML='<p style="grid-column:1/3;text-align:center;color:#888;padding:20px">বস্তু পোৱা নগ\'ল 😢</p>';
+}
+function filterCat(c,el){currentCat=c;document.querySelectorAll('.catBtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderProducts();}
+function searchItem(q){searchQ=q;renderProducts();}
+function addCart(id){
+var f=cart.find(x=>x.id==id);
+if(f)f.qty++; else cart.push({id:id,qty:1});
+saveCart();renderCart();alert('✅ Cart ত দিলো!');
+}
+function saveCart(){localStorage.setItem('gbCart',JSON.stringify(cart));}
+function renderCart(){
+var box=document.getElementById('cartList');box.innerHTML='';var total=0,count=0;
+cart.forEach(it=>{
+var pr=products.find(x=>x.id==it.id); total+=pr.price*it.qty; count+=it.qty;
+box.innerHTML+='<div class="cartItem"><div><b>'+pr.emoji+' '+pr.name+'</b><br><span style="color:#0B3D2E">₹'+pr.price+' x '+it.qty+' = ₹'+(pr.price*it.qty)+'</span></div><div><button onclick="changeQty('+pr.id+',-1)" style="padding:6px 10px">−</button> <button onclick="changeQty('+pr.id+',1)" style="padding:6px 10px">+</button></div></div>';
+});
+if(!cart.length)box.innerHTML='<p style="text-align:center;color:#888;padding:20px;background:#fff;border-radius:12px">Cart খালী আছে 🛒<br>Home ৰ পৰা বস্তু লোৱা</p>';
+document.getElementById('totalPrice').innerText='₹'+total;
+document.getElementById('cartCount').innerText=count;
+document.getElementById('navCartCount').innerText=count;
+}
+function changeQty(id,d){
+var f=cart.find(x=>x.id==id); f.qty+=d; if(f.qty<=0)cart=cart.filter(x=>x.id!=id);
+saveCart();renderCart();
+}
+function placeOrder(){
+if(!cart.length){alert('আগতে Cart ত বস্তু দিয়া!');return;}
+var total=0,items=[];
+cart.forEach(it=>{var pr=products.find(x=>x.id==it.id);total+=pr.price*it.qty;items.push(pr.name+' x'+it.qty);});
+orders.unshift({id:Date.now(),items:items.join(', '),total:total,time:new Date().toLocaleString('en-IN'),status:'Pending ⏳'});
+localStorage.setItem('gbOrders',JSON.stringify(orders));
+cart=[];saveCart();renderCart();renderOrders();
+alert('🎉 Order হ\'ল! ₹'+total+'\n30 মিনিটত ঘৰ পাবা');
+showPage('orders');
+}
+function renderOrders(){
+var box=document.getElementById('orderList');box.innerHTML='';
+if(!orders.length){box.innerHTML='<p style="text-align:center;color:#888;padding:20px;background:#fff;border-radius:12px">এতিয়ালৈকে Order নাই 📦</p>';return;}
+orders.forEach(o=>{box.innerHTML+='<div class="orderCard"><b>Order #'+o.id.toString().slice(-5)+'</b> <span style="float:right;color:#B8860B">'+o.status+'</span><p style="font-size:13px;color:#555;margin:6px 0">'+o.items+'</p><b>₹'+o.total+'</b> <span style="color:#999;font-size:12px">'+o.time+'</span></div>';});
+}
+function renderAdmin(){
+document.getElementById('statOrders').innerText=orders.length;
+document.getElementById('statMoney').innerText='₹'+orders.reduce((a,o)=>a+o.total,0);
+var box=document.getElementById('adminOrders');box.innerHTML='<h4 style="margin-bottom:10px">সকলো Order (Admin চাব পাৰে)</h4>';
+if(!orders.length){box.innerHTML+='<p style="color:#888;background:#fff;padding:15px;border-radius:12px;text-align:center">Order অহা নাই</p>';return;}
+orders.forEach((o,i)=>{box.innerHTML+='<div class="orderCard"><b>#'+o.id.toString().slice(-5)+'</b><p style="font-size:13px;margin:5px 0">'+o.items+'</p><b>₹'+o.total+'</b> • '+o.time+'<br><button onclick="doneOrder('+i+')" style="margin-top:8px;padding:7px 14px;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:bold">✅ Delivery হ\'ল</button></div>';});
+}
+function doneOrder(i){orders[i].status='Delivered ✅';localStorage.setItem('gbOrders',JSON.stringify(orders));renderAdmin();renderOrders();}
+</script>
+</body>
+</html>
