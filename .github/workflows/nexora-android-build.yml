@@ -1,5 +1,7 @@
 name: NEXORA Android APK Build
 
+run-name: NEXORA APK Build - ${{ github.event.client_payload.build_id }}
+
 on:
   repository_dispatch:
     types: [nexora_android_build]
