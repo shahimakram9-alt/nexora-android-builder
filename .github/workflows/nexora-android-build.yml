@@ -1,7 +1,7 @@
 
 name: NEXORA Android APK Build
 
-run-name: NEXORA APK Build - ${{ github.event.client_payload.build_id }}
+run-name: "NEXORA APK Build - ${{ github.event.client_payload.build_id }}"
 
 on:
   repository_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nexora-apk-${{ github.event.client_payload.build_id }}
+  group: "nexora-apk-${{ github.event.client_payload.build_id }}"
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +34,8 @@ jobs:
       - name: Validate build request
         shell: bash
         run: |
+          set -e
+
           case "$BUILD_PATH" in
             builds/*) ;;
             *) echo "Invalid build path"; exit 1 ;;
@@ -45,6 +47,8 @@ jobs:
           fi
 
           test -f "$BUILD_PATH/www/index.html"
+
+          echo "Build request validated successfully."
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -63,6 +67,7 @@ jobs:
           set -e
 
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
@@ -74,6 +79,7 @@ jobs:
           fi
 
           echo "Accepting Android SDK licenses..."
+
           set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
           LICENSE_STATUS=$?
@@ -85,6 +91,7 @@ jobs:
           fi
 
           echo "Installing Android SDK packages..."
+
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
             "platform-tools" \
             "platforms;android-34" \
@@ -97,6 +104,7 @@ jobs:
 
           mkdir -p app/www
           cp -R "$BUILD_PATH/www/." app/www/
+
           cd app
 
           node <<'NODE'
@@ -256,23 +264,33 @@ jobs:
               raise SystemExit("Version code is too large")
 
           gradle = Path("android/app/build.gradle")
+
+          if not gradle.exists():
+              raise SystemExit("Android build.gradle not found")
+
           text = gradle.read_text()
 
-          text = re.sub(
+          text, code_count = re.subn(
               r"versionCode\s+\d+",
               f"versionCode {code}",
               text,
               count=1
           )
 
-          text = re.sub(
+          text, name_count = re.subn(
               r'versionName\s+["\'][^"\']*["\']',
               f'versionName "{version}"',
               text,
               count=1
           )
 
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not update Android version settings")
+
           gradle.write_text(text)
+
+          print(f"Version name: {version}")
+          print(f"Version code: {code}")
           PY
 
       - name: Apply uploaded app launcher icon
@@ -339,9 +357,26 @@ jobs:
         shell: bash
         run: |
           set -e
+
           cd app/android
+
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          set -e
+
+          APK_PATH="app/android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -s "$APK_PATH" ]; then
+            echo "APK file was not generated."
+            exit 1
+          fi
+
+          echo "APK successfully generated."
+          ls -lh "$APK_PATH"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
