@@ -10,16 +10,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build-debug-apk:
-    name: Build Debug APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-        env:
+            name: Build Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
       BUILD_PATH: ${{ github.event.client_payload.build_path }}
       APP_NAME: ${{ github.event.client_payload.app_name }}
       APP_ID: ${{ github.event.client_payload.app_id }}
       APP_VERSION: ${{ github.event.client_payload.version }}
       APP_PERMISSIONS: ${{ toJson(github.event.client_payload.permissions) }}
-    steps:
+    steps:
       - name: Check out uploaded app source
         uses: actions/checkout@v4
       - name: Validate build request
