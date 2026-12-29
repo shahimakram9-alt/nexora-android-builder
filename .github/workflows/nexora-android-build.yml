@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: "nexora-apk-${{ github.event.client_payload.build_id }}"
-  cancel-in-progress: false
-
 jobs:
   build-debug-apk:
     name: Build Debug APK
